@@ -1,0 +1,195 @@
+================================================================================
+  ALUR LOGIKA AKSES PENGGUNJUNG — SCHOOLEVENT
+  Prinsip: Jika YA -> lanjut ke halaman/form tujuan
+           Jika TIDAK -> otomatis redirect ke halaman LOGIN
+================================================================================
+
+Keterangan singkat:
+  - YA  = kondisi terpenuhi (boleh masuk)
+  - TIDAK = kondisi tidak terpenuhi -> sistem mengarahkan ke /login
+
+Middleware Laravel yang mengatur:
+  - auth  -> cek apakah pengguna sudah login
+  - admin -> cek apakah role pengguna = admin (setelah lolos auth)
+
+File redirect login: app/Http/Middleware/Authenticate.php
+  -> Jika belum login: redirect ke route('login') yaitu /login
+
+================================================================================
+BAGIAN 1 — PENGGUNJUNG UMUM (BELUM / TIDAK PERLU LOGIN)
+================================================================================
+
+  [1] Pengunjung membuka BERANDA
+      URL: GET /
+      Cek login? TIDAK perlu
+      Hasil: YA -> Tampil katalog acara (welcome.blade.php)
+
+  [2] Pengunjung klik "Lihat Detail Acara"
+      URL: GET /event/{id}   (id harus angka)
+      Cek login? TIDAK perlu
+      Hasil: YA -> Tampil halaman detail acara (poster, deskripsi, kuota, dll.)
+
+  [3] Pengunjung membuka halaman Login / Register
+      URL: GET /login , GET /register
+      Cek login? TIDAK perlu (guest)
+      Hasil: YA -> Tampil form login atau form register
+
+  [4] Pengunjung submit Register
+      URL: POST /register
+      Hasil: Akun baru dibuat dengan role "user" (bukan admin)
+             Redirect ke /home setelah berhasil
+
+================================================================================
+BAGIAN 2 — LOGIKA UTAMA (DECISION: SUDAH LOGIN ATAU BELUM?)
+================================================================================
+
+                    Pengunjung mengakses suatu URL
+                                  |
+                                  v
+              +------------------------------------------+
+              | Apakah URL termasuk RUTE PUBLIK?         |
+              | ( / , /event/{id} , /login , /register ) |
+              +------------------------------------------+
+                     |                    |
+                    YA                   TIDAK
+                     |                    |
+                     v                    v
+              Tampilkan halaman    +---------------------------+
+              langsung (selesai)   | Apakah pengguna SUDAH     |
+                                   | LOGIN? (session auth)       |
+                                   +---------------------------+
+                                          |            |
+                                         YA           TIDAK
+                                          |            |
+                                          v            v
+                                   Lanjut ke      REDIRECT ke
+                                   BAGIAN 3       /login  (SELESAI)
+                                   (di bawah)
+
+  *** INI INTI ATURAN YANG DIMINTA ***
+  Pertanyaan: "Apakah sudah login?"
+    YA  -> lanjut ke halaman / form yang dituju
+    TIDAK -> otomatis terlempar (redirect) ke halaman Login
+
+================================================================================
+BAGIAN 3 — SETELAH LOGIN (ROLE USER BIASA)
+================================================================================
+
+  Kondisi awal: Sudah login (YA), role = user
+
+  [5] Akses Home
+      URL: GET /home
+      Sudah login? YA -> Tampil home (info akun, link katalog)
+      Sudah login? TIDAK -> Redirect /login
+
+  [6] Akses Dashboard / Daftar Kategori (baca saja)
+      URL: GET /dashboard
+      Sudah login? YA -> Tampil tabel kategori (TANPA tombol tambah/edit/hapus)
+      Sudah login? TIDAK -> Redirect /login
+
+  [7] Akses Daftar Acara (baca saja)
+      URL: GET /events
+      Sudah login? YA -> Tampil tabel acara (TANPA tombol tambah/edit/hapus)
+      Sudah login? TIDAK -> Redirect /login
+
+  [8] User biasa coba akses FORM ADMIN (contoh: tambah acara)
+      URL: GET /event/create , POST /event/store , dll.
+      Sudah login? YA
+      Role admin? TIDAK
+      Hasil: HTTP 403 (Akses ditolak) — BUKAN redirect login,
+             karena sudah login tapi bukan admin.
+
+================================================================================
+BAGIAN 4 — SETELAH LOGIN (ROLE ADMIN)
+================================================================================
+
+  Kondisi awal: Sudah login (YA), role = admin
+
+  Alur untuk setiap URL form / manajemen:
+
+              Sudah login?
+                   |
+          TIDAK ---+--- YA
+           |              |
+           v              v
+      Redirect       Role = admin?
+        /login            |
+                 TIDAK ---+--- YA
+                  |              |
+                  v              v
+               HTTP 403      Tampilkan FORM /
+               (bukan         proses simpan /
+                login)        edit / hapus
+
+  Daftar form & halaman admin (semua butuh: login YA + admin YA):
+
+  | URL                              | Fungsi                    |
+  |----------------------------------|---------------------------|
+  | GET  /dashboard/category/create  | Form tambah kategori      |
+  | POST /dashboard/category/store   | Simpan kategori           |
+  | GET  /kategori/{id}/edit         | Form edit kategori        |
+  | PUT  /kategori/{id}              | Update kategori           |
+  | DELETE /kategori/{id}            | Hapus kategori            |
+  | GET  /event/create               | Form tambah acara         |
+  | POST /event/store                | Simpan acara + poster     |
+  | GET  /event/{id}/edit            | Form edit acara           |
+  | PUT  /event/{id}                 | Update acara              |
+  | DELETE /event/{id}               | Hapus acara               |
+
+  Jika admin BELUM login lalu klik "Tambah Acara":
+    -> TIDAK (belum login) -> Redirect /login
+
+  Jika admin SUDAH login:
+    -> YA (login) + YA (admin) -> Tampil form tambah acara
+
+================================================================================
+BAGIAN 5 — DIAGRAM ALUR RINGKAS (TEKS)
+================================================================================
+
+  PENGUNJUNG
+      |
+      +---> Halaman publik? ----YA----> Tampil katalog / detail / login page
+      |
+      +---> Halaman butuh login?
+                |
+                +---> Belum login (TIDAK) ----> REDIRECT /login
+                |
+                +---> Sudah login (YA)
+                          |
+                          +---> Hanya lihat data (/home, /dashboard, /events)
+                          |         ----> Tampil halaman (sesuai role, tanpa form admin)
+                          |
+                          +---> Form manajemen (tambah/edit/hapus)
+                                    |
+                                    +---> Bukan admin (TIDAK) --> 403 Forbidden
+                                    |
+                                    +---> Admin (YA) --> Tampil FORM / proses data
+
+================================================================================
+BAGIAN 6 — RINGKASAN URL & HASIL
+================================================================================
+
+  | Kategori        | Contoh URL           | Login? | Admin? | Jika gagal        |
+  |-----------------|----------------------|--------|--------|-------------------|
+  | Publik          | /                    | -      | -      | -                 |
+  | Publik          | /event/1             | -      | -      | 404 jika id salah |
+  | Auth            | /home                | YA     | -      | Redirect /login   |
+  | Auth            | /dashboard           | YA     | -      | Redirect /login   |
+  | Auth            | /events              | YA     | -      | Redirect /login   |
+  | Admin + form    | /event/create        | YA     | YA     | Login->/login     |
+  | Admin + form    | /event/create        | YA     | TIDAK  | 403               |
+  | Admin + form    | /dashboard/category/create | YA | YA | Login->/login     |
+
+================================================================================
+BAGIAN 7 — CATATAN TEKNIS
+================================================================================
+
+  - Register selalu menghasilkan role "user", bukan admin.
+  - Admin hanya lewat terminal: php artisan user:make-admin <email>
+  - Setelah login sukses, Laravel menyimpan session; middleware "auth" membacanya.
+  - Rute /event/create tidak bentrok dengan /event/{id} karena {id} hanya angka
+    (whereNumber), sehingga kata "create" tidak dianggap sebagai ID acara.
+
+================================================================================
+  Dokumen ini menjelaskan alur logika akses sesuai kode di routes/web.php
+================================================================================

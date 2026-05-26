@@ -1,0 +1,67 @@
+@use "sass:color";
+
+// ============================================
+// Palet warna SchoolEvent
+// ============================================
+$brand-blue:        #1e3a8a;
+$brand-blue-light:  color.adjust($brand-blue, $lightness: 18%);
+$brand-white:       #ffffff;
+$brand-red:         #f44336;
+$brand-orange:      #ff6f00;
+$brand-gold:        #f4b400;
+$brand-yellow:      #ffd54f;
+$brand-black:       #111111;
+
+// Bootstrap — semua biru dari #1E3A8A (tanpa abu-abu)
+$primary:   $brand-blue;
+$secondary: $brand-blue-light;
+$success:   $brand-gold;
+$info:      $brand-blue;
+$warning:   $brand-orange;
+$danger:    $brand-red;
+$light:     #fff9e6;
+$dark:      $brand-black;
+
+// Latar & teks
+$body-bg:    $brand-white;
+$body-color: $brand-black;
+
+// Tipografi
+$font-family-sans-serif: 'Nunito', sans-serif;
+$font-size-base: 0.95rem;
+$line-height-base: 1.6;
+
+// Sudut & tombol
+$border-radius:       0.5rem;
+$border-radius-sm:    0.375rem;
+$border-radius-lg:    0.75rem;
+$btn-border-radius:   0.5rem;
+$card-border-radius:  0.75rem;
+
+// Link
+$link-color:       $primary;
+$link-hover-color: color.adjust($primary, $lightness: -10%);
+
+// Navbar gelap
+$navbar-dark-color:           rgba($brand-white, 0.92);
+$navbar-dark-hover-color:     $brand-white;
+$navbar-dark-active-color:    $brand-white;
+
+// Tabel
+$table-dark-bg:     $brand-blue;
+$table-dark-color:  $brand-white;
+
+// Input fokus
+$input-focus-border-color: $primary;
+$input-focus-box-shadow:   0 0 0 0.2rem rgba($primary, 0.25);
+
+$theme-colors: (
+    "primary":   $primary,
+    "secondary": $secondary,
+    "success":   $success,
+    "info":      $info,
+    "warning":   $warning,
+    "danger":    $danger,
+    "light":     $light,
+    "dark":      $dark,
+);

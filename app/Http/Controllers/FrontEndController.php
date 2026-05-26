@@ -14,4 +14,11 @@ class FrontEndController extends Controller
         // Serahkan data tersebut ke halaman depan bernama 'welcome'
         return view('welcome', compact('events'));
     }
+
+    public function show(Event $event)
+    {
+        $event->load('category');
+
+        return view('event_show', compact('event'));
+    }
 }

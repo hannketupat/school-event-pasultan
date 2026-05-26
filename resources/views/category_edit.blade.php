@@ -29,7 +29,7 @@
                 <hr>
 
                 <div class="d-flex justify-content-between">
-                    <a href="/dashboard" class="btn btn-secondary px-4">Batal</a>
+                    <a href="/dashboard" class="btn btn-outline-primary px-4">Batal</a>
                     <button type="submit" class="btn btn-warning text-dark fw-bold px-4">
                         Simpan Perubahan
                     </button>

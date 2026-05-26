@@ -1,0 +1,143 @@
+================================================================================
+  PANDUAN SETUP PROYEK SCHOOLEVENT
+  (Setelah git clone folder ini dari awal)
+================================================================================
+
+Persyaratan di komputer:
+  - PHP >= 8.2 (Laragon/XAMPP sudah cukup)
+  - Composer (https://getcomposer.org)
+  - Node.js + npm (https://nodejs.org)
+  - Git
+  - Database: MySQL (Laragon) ATAU SQLite (default .env.example)
+
+--------------------------------------------------------------------------------
+LANGKAH 1 — Clone repository
+--------------------------------------------------------------------------------
+
+  git clone <URL-repository-anda> school-event
+  cd school-event
+
+--------------------------------------------------------------------------------
+LANGKAH 2 — Install dependensi PHP
+--------------------------------------------------------------------------------
+
+  composer install
+
+  (Jika error memory: composer install --no-dev -o)
+
+--------------------------------------------------------------------------------
+LANGKAH 3 — File environment (.env)
+--------------------------------------------------------------------------------
+
+  copy .env.example .env          (Windows CMD)
+  # atau
+  cp .env.example .env            (Git Bash / Linux / Mac)
+
+  php artisan key:generate
+
+  Sesuaikan .env untuk database:
+
+  [A] MySQL (Laragon — disarankan untuk development):
+      DB_CONNECTION=mysql
+      DB_HOST=127.0.0.1
+      DB_PORT=3306
+      DB_DATABASE=school_event
+      DB_USERNAME=root
+      DB_PASSWORD=
+
+      Buat database kosong di phpMyAdmin / HeidiSQL:
+      CREATE DATABASE school_event;
+
+  [B] SQLite (default di .env.example):
+      DB_CONNECTION=sqlite
+      (pastikan file database/database.sqlite ada)
+
+  Sesuaikan juga:
+      APP_URL=http://school-event.test
+      (atau http://localhost:8000 jika pakai php artisan serve)
+
+--------------------------------------------------------------------------------
+LANGKAH 4 — Migrasi & data awal
+--------------------------------------------------------------------------------
+
+  php artisan migrate
+
+  php artisan db:seed
+
+  Data akun bawaan setelah seed:
+    Admin  : admin@example.com  / password123  (role: admin)
+    User   : test@example.com   / password123  (role: user)
+
+  Jadikan akun lain sebagai admin (lewat terminal):
+    php artisan user:make-admin email@pengguna.com
+
+--------------------------------------------------------------------------------
+LANGKAH 5 — Storage poster acara
+--------------------------------------------------------------------------------
+
+  php artisan storage:link
+
+  Poster disimpan di: storage/app/public/posters/
+  Diakses browser lewat: /storage/posters/nama-file.jpg
+
+--------------------------------------------------------------------------------
+LANGKAH 6 — Asset front-end (Bootstrap + tema warna)
+--------------------------------------------------------------------------------
+
+  npm install
+  npm run build
+
+  Saat development (hot reload CSS/JS):
+    npm run dev
+    (jalankan di terminal terpisah bersamaan dengan server PHP)
+
+  ATAU satu perintah composer (install + migrate + npm build):
+    composer setup
+    (lalu tetap jalankan: php artisan storage:link dan php artisan db:seed)
+
+--------------------------------------------------------------------------------
+LANGKAH 7 — Menjalankan aplikasi
+--------------------------------------------------------------------------------
+
+  [A] Laragon:
+      - Letakkan folder di www (mis. C:\laragon\www\school-event)
+      - Start Apache + MySQL
+      - Buka: http://school-event.test
+
+  [B] Artisan serve:
+      php artisan serve
+      Buka: http://127.0.0.1:8000
+
+--------------------------------------------------------------------------------
+LANGKAH 8 — Verifikasi singkat
+--------------------------------------------------------------------------------
+
+  [ ] Beranda / menampilkan katalog acara
+  [ ] Klik "Lihat Detail Acara" -> /event/{id}
+  [ ] Login admin@example.com -> Dashboard & form tambah acara
+  [ ] Register akun baru -> otomatis role "user" (bukan admin)
+  [ ] Upload poster saat tambah acara -> gambar tampil di katalog
+
+--------------------------------------------------------------------------------
+TROUBLESHOOTING UMUM
+--------------------------------------------------------------------------------
+
+  - Halaman tanpa CSS:
+      Jalankan: npm run build
+
+  - Poster tidak muncul:
+      Jalankan: php artisan storage:link
+
+  - Error 404 saat "Tambah Acara":
+      Pastikan mengakses /event/create (bukan typo), dan sudah login sebagai admin
+
+  - Error 403 saat form admin:
+      Akun harus role admin. Jalankan: php artisan user:make-admin <email>
+
+  - Build Sass error "Undefined variable":
+      Jangan comment variabel warna di resources/sass/_variables.scss
+      Semua $primary, $secondary, $light, $dark, dll. harus terdefinisi
+
+================================================================================
+  Selesai. Aplikasi siap digunakan.
+================================================================================

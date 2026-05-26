@@ -9,7 +9,7 @@
 
         <div class="card-body">
 
-          <form action="/event/store" method="POST" enctype="multipart/form-data"> [cite: 335]
+          <form action="/event/store" method="POST" enctype="multipart/form-data"> 
                 @csrf
 
                 <!-- Dropdown Kategori -->

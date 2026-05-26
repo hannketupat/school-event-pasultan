@@ -4,9 +4,11 @@
 <div class="container mt-4 mb-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h3 class="fw-bold text-primary">Manajemen Data Acara</h3>
-        <a href="/event/create" class="btn btn-success shadow-sm">
-            + Tambah Acara Baru
-        </a>
+        @if(Auth::user()->isAdmin())
+            <a href="/event/create" class="btn btn-success shadow-sm">
+                + Tambah Acara Baru
+            </a>
+        @endif
     </div>
 
     {{-- Menampilkan Notifikasi Sukses --}}
@@ -29,7 +31,9 @@
                             <th class="py-3">Tanggal & Lokasi</th>
                             <th class="py-3">Kuota</th>
                             <th class="py-3">Poster</th>
-                            <th class="py-3">Aksi</th>
+                            @if(Auth::user()->isAdmin())
+                                <th class="py-3">Aksi</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -48,27 +52,29 @@
                                 <small class="text-muted">{{ $event->location }}</small>
                             </td>
                             <td class="text-center">
-                                <span class="badge bg-warning text-dark">{{ $event->quota }} Orang</span>
+                                <span class="badge bg-warning">{{ $event->quota }} Orang</span>
                             </td>
                             <td class="text-center">
                                 @if($event->poster)
                                     <img src="{{ asset('storage/'. $event->poster) }}" width="60" class="rounded shadow-sm">
                                 @else
-                                    <span class="badge bg-secondary">Tanpa Poster</span>
+                                    <span class="badge bg-primary">Tanpa Poster</span>
                                 @endif
                             </td>
-                            <td class="text-center">
-                                <a href="/event/{{ $event->id }}/edit" class="btn btn-warning btn-sm shadow-sm">Edit</a>
-                                <form action="/event/{{ $event->id }}" method="POST" class="d-inline" onsubmit="return confirm('Peringatan: File gambar posternya juga akan dihancurkan. Lanjutkan?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-danger btn-sm shadow-sm">Hapus</button>
-                                </form>
-                            </td>
+                            @if(Auth::user()->isAdmin())
+                                <td class="text-center">
+                                    <a href="/event/{{ $event->id }}/edit" class="btn btn-warning btn-sm shadow-sm">Edit</a>
+                                    <form action="/event/{{ $event->id }}" method="POST" class="d-inline" onsubmit="return confirm('Peringatan: File gambar posternya juga akan dihancurkan. Lanjutkan?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm shadow-sm">Hapus</button>
+                                    </form>
+                                </td>
+                            @endif
                         </tr>
                         @empty
                         <tr>
-                            <td colspan="7" class="text-center py-5 text-muted fw-bold">
+                            <td colspan="{{ Auth::user()->isAdmin() ? 7 : 6 }}" class="text-center py-5 text-muted fw-bold">
                                 Belum ada data acara yang terdaftar.
                             </td>
                         </tr>

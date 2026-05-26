@@ -14,7 +14,7 @@
     {{-- Panel Daftar Kategori Acara --}}
     <div class="card border-primary shadow-sm">
         <div class="card-header bg-primary text-white py-3">
-            <h5 class="mb-0 fw-bold">Panel Admin</h5>
+            <h5 class="mb-0 fw-bold">{{ Auth::user()->isAdmin() ? 'Panel Admin' : 'Daftar Kategori Acara' }}</h5>
         </div>
 
         <div class="card-body p-4">
@@ -25,12 +25,14 @@
                     <a href="/events" class="btn btn-outline-primary btn-sm shadow-sm me-2">
                         Lihat Manajemen Acara
                     </a>
-                    <a href="/dashboard/category/create" class="btn btn-success btn-sm shadow-sm me-2">
-                        + Tambah Kategori
-                    </a>
-                    <a href="/event/create" class="btn btn-primary btn-sm shadow-sm">
-                        + Tambah Acara
-                    </a>
+                    @if(Auth::user()->isAdmin())
+                        <a href="/dashboard/category/create" class="btn btn-success btn-sm shadow-sm me-2">
+                            + Tambah Kategori
+                        </a>
+                        <a href="/event/create" class="btn btn-primary btn-sm shadow-sm">
+                            + Tambah Acara
+                        </a>
+                    @endif
                 </div>
             </div>       
 
@@ -42,7 +44,9 @@
                             <th class="text-start">Nama Kategori</th>
                             <th>URL Slug</th>
                             <th>Tanggal Dibuat</th>
-                            <th>Aksi</th>
+                            @if(Auth::user()->isAdmin())
+                                <th>Aksi</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -51,23 +55,25 @@
                                 <td class="text-center">{{ $loop->iteration }}</td>
                                 <td class="fw-bold text-primary">{{ $category->name }}</td>
                                 <td class="text-center">
-                                    <span class="badge bg-secondary">{{ $category->slug }}</span>
+                                    <span class="badge bg-primary">{{ $category->slug }}</span>
                                 </td>
                                 <td class="text-center">{{ date('d M Y', strtotime($category->created_at)) }}</td>
-                                <td class="text-center">
-                                    <a href="/kategori/{{ $category->id }}/edit" class="btn btn-warning btn-sm">Edit</a>
+                                @if(Auth::user()->isAdmin())
+                                    <td class="text-center">
+                                        <a href="/kategori/{{ $category->id }}/edit" class="btn btn-warning btn-sm">Edit</a>
 
-                                    <form action="/kategori/{{ $category->id }}" method="POST" class="d-inline"
-                                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus kategori ini secara permanen?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                                    </form>
-                                </td>
+                                        <form action="/kategori/{{ $category->id }}" method="POST" class="d-inline"
+                                            onsubmit="return confirm('Apakah Anda yakin ingin menghapus kategori ini secara permanen?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                        </form>
+                                    </td>
+                                @endif
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="text-center py-5">
+                                <td colspan="{{ Auth::user()->isAdmin() ? 5 : 4 }}" class="text-center py-5">
                                     <p class="text-muted fw-bold mb-0">Belum ada Kategori terdaftar.</p>
                                 </td>
                             </tr>
