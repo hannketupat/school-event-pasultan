@@ -31,7 +31,7 @@ class EventController extends Controller
             'title' => 'required',
             'event_date' => 'required',
             'location' => 'required',
-            'quota' => 'required',
+            'quota' => 'required|integer|min:1|max:99999',
             'description' => 'required',
             'poster' => 'nullable|image|mimes:jpg,jpeg,png|max:2048' // Validasi keamanan file
         ]);
@@ -62,7 +62,7 @@ class EventController extends Controller
             'title' => 'required',
             'event_date' => 'required',
             'location' => 'required',
-            'quota' => 'required',
+            'quota' => 'required|integer|min:1|max:99999',
             'description' => 'required',
             'poster' => 'nullable|image|mimes:jpg,jpeg,png|max:2048'
         ]);

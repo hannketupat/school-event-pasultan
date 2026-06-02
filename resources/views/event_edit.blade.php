@@ -39,7 +39,10 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-bold">Kuota</label>
-                        <input type="number" name="quota" class="form-control" value="{{ $event->quota }}" required>
+                        <input type="number" name="quota" class="form-control @error('quota') is-invalid @enderror" value="{{ $event->quota }}" min="1" max="99999" required>
+                        @error('quota')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                 </div>
 

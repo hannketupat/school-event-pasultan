@@ -44,7 +44,11 @@
 
                 <div class="mb-3">
                     <label>Kuota</label>
-                    <input type="number" name="quota" class="form-control" required>
+                    <input type="number" name="quota" class="form-control @error('quota') is-invalid @enderror" min="1" max="99999" required>
+                    @error('quota')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                    <small class="text-muted">Maksimal 99.999 peserta.</small>
                 </div>
 
                 <div class="mb-3">
